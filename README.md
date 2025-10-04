@@ -1,34 +1,89 @@
 # Morse Code Audio Generator
 
-This project converts text to Morse code and generates audio files from the Morse code.
+A full-stack application that converts text to Morse code and generates audio files.
 
-## Files
+## Architecture
 
-- `morse.py` - Original Morse code text converter
-- `morse_audio.py` - Audio generation functionality
-- `test_morse.py` - Test script for both text and audio conversion
-- `requirements.txt` - Python dependencies
+- **Frontend**: React application with modern UI
+- **Backend**: Flask REST API
+- **Audio Processing**: Python with pydub
+- **File Management**: Temporary files, auto-deleted after use
 
 ## Setup
 
-1. **Install dependencies:**
+### Backend Setup
+
+1. **Install Python dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
 
-2. **For audio functionality, you may also need ffmpeg:**
+2. **Start the Flask server:**
    ```bash
-   # Ubuntu/Debian
-   sudo apt install ffmpeg
-   
-   # macOS
-   brew install ffmpeg
-   
-   # Windows
-   # Download from https://ffmpeg.org/download.html
+   python app.py
+   ```
+   Server will run on http://localhost:5000
+
+### Frontend Setup
+
+1. **Navigate to UI directory:**
+   ```bash
+   cd UI
    ```
 
+2. **Install Node.js dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Start the React development server:**
+   ```bash
+   npm start
+   ```
+   Frontend will run on http://localhost:3000
+
 ## Usage
+
+1. Open http://localhost:3000 in your browser
+2. Enter text in the input field
+3. Optionally adjust the audio frequency (100-2000 Hz)
+4. Click "Convert to Morse" to see the Morse code
+5. Click "Generate Audio" to create and play the audio file
+6. Use the built-in audio player to listen to your Morse code
+
+## API Endpoints
+
+- `GET /api/health` - Health check
+- `POST /api/morse` - Convert text to Morse code only
+- `POST /api/convert` - Convert text to Morse code and generate audio
+- `GET /api/audio/<file_id>` - Download audio file (auto-deleted after download)
+
+## Features
+
+- ✅ Modern React UI with responsive design
+- ✅ Real-time text to Morse code conversion
+- ✅ Audio generation with customizable frequency
+- ✅ Built-in audio player
+- ✅ Automatic file cleanup for privacy
+- ✅ Error handling and user feedback
+- ✅ Cross-platform compatibility
+
+## File Structure
+
+```
+morse_code_code/
+├── app.py              # Flask backend server
+├── morse.py            # Original Morse code converter
+├── morse_audio.py      # Audio generation functions
+├── requirements.txt    # Python dependencies
+├── UI/                 # React frontend
+│   ├── package.json    # Node.js dependencies
+│   ├── public/         # Static files
+│   └── src/            # React source code
+└── README.md          # This file
+```
+
+## Legacy Command Line Usage
 
 ### Basic Morse Code Conversion (No Audio)
 ```python
@@ -48,15 +103,6 @@ morse_code, audio_file = text_to_audio("SOS", "sos_morse.wav")
 print(f"Generated: {audio_file}")
 ```
 
-### Generate Audio from Morse Code
-```python
-from morse_audio import morse_to_audio
-
-# If you already have morse code
-morse = "... --- ..."  # SOS
-audio_file = morse_to_audio(morse, "custom_morse.wav")
-```
-
 ### Interactive Mode
 Run the audio generator interactively:
 ```bash
@@ -70,21 +116,23 @@ python test_morse.py
 
 ## Audio Parameters
 
-- **Frequency**: 700 Hz (customizable)
+- **Frequency**: 700 Hz (customizable via UI)
 - **Dot duration**: 200ms
 - **Dash duration**: 600ms (3× dot)
 - **Intra-character space**: 200ms
 - **Inter-character space**: 600ms
 - **Word space**: 1400ms
 
-## Example Output
+## Security Notes
 
-For the text "HELLO WORLD":
-- **Morse Code**: `.... . .-.. .-.. --- / .-- --- .-. .-.. -..`
-- **Audio**: WAV file with proper timing and 700Hz tone
+- Audio files are stored temporarily and deleted immediately after serving
+- Background cleanup removes any orphaned files after 10 minutes
+- CORS is enabled for local development (configure for production)
+- No persistent storage of user data
 
 ## Troubleshooting
 
-1. **Import errors**: Install pydub with `pip install pydub`
+1. **Import errors**: Install dependencies with `pip install -r requirements.txt`
 2. **Audio encoding issues**: Install ffmpeg
-3. **Permission errors**: Check write permissions for output directory
+3. **CORS errors**: Make sure both frontend and backend are running
+4. **File not found**: Audio files are deleted after download - this is normal
